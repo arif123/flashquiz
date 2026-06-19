@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Flash Card - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit Flash Card</h1>
+    <a href="/topic/{{ card.topic_id }}/cards" class="btn btn-secondary">← Back to Cards</a>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label for="front">Front (Question) *</label>
+            <textarea id="front" name="front" rows="3" required>{{ card.front }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="back">Back (Answer) *</label>
+            <textarea id="back" name="back" rows="3" required>{{ card.back }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="tags">Tags (comma separated)</label>
+            <input type="text" id="tags" name="tags" value="{{ card.tags }}" placeholder="e.g., geography, europe, capital">
+        </div>
+        
+        <div class="form-group">
+            <label for="difficulty">Difficulty (1-5)</label>
+            <select id="difficulty" name="difficulty">
+                <option value="1" {% if card.difficulty == 1 %}selected{% endif %}>1 - Very Easy</option>
+                <option value="2" {% if card.difficulty == 2 %}selected{% endif %}>2 - Easy</option>
+                <option value="3" {% if card.difficulty == 3 %}selected{% endif %}>3 - Medium</option>
+                <option value="4" {% if card.difficulty == 4 %}selected{% endif %}>4 - Hard</option>
+                <option value="5" {% if card.difficulty == 5 %}selected{% endif %}>5 - Very Hard</option>
+            </select>
+        </div>
+        
+        <div class="card-preview-small">
+            <h3>Current Stats</h3>
+            <p>Mastery: {{ card.mastery_level }}% | Reviewed: {{ card.review_count }} times</p>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Card</button>
+            <a href="/topic/{{ card.topic_id }}/cards" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

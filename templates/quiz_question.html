@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz - Question {{ current_index + 1 }} - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>✅ {{ quiz.name }}</h1>
+    <p>Question {{ current_index + 1 }} of {{ total_questions }}</p>
+    
+    {% if 'all_quizzes' in session %}
+    <div class="sequence-info">
+        <span class="sequence-label">Quiz Sequence:</span>
+        <span class="sequence-progress">
+            Quiz {{ session.get('current_quiz_index', 0) + 1 }} of {{ session.get('all_quizzes', [])|length }}
+        </span>
+    </div>
+    {% endif %}
+    
+    {% if time_remaining is not none %}
+    <p class="time-remaining">Time remaining: <span id="timer">{{ time_remaining|int }} seconds</span></p>
+    {% endif %}
+</div>
+
+<div class="quiz-container">
+    <div class="quiz-question">
+        <h2>{{ question.question_text }}</h2>
+        
+        <form method="POST" action="/quiz/answer" class="quiz-form">
+            <input type="hidden" name="question_id" value="{{ question.id }}">
+            
+            {% if question.question_type == 'multiple_choice' %}
+            <div class="quiz-options">
+                {% for option in question.get_options_list() %}
+                <label class="option-label">
+                    <input type="radio" name="answer" value="{{ option }}" required>
+                    <span class="option-text">{{ option }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% elif question.question_type == 'true_false' %}
+            <div class="quiz-options">
+                <label class="option-label">
+                    <input type="radio" name="answer" value="True" required>
+                    <span class="option-text">True</span>
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="answer" value="False" required>
+                    <span class="option-text">False</span>
+                </label>
+            </div>
+            {% else %}  {# fill_blank #}
+            <div class="quiz-fill-blank">
+                <input type="text" name="answer" placeholder="Enter your answer" required class="fill-blank-input">
+            </div>
+            {% endif %}
+            
+            <button type="submit" class="btn btn-primary">Submit Answer</button>
+        </form>
+    </div>
+    
+    <div class="quiz-progress">
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ ((current_index) / total_questions * 100)|int }}%"></div>
+        </div>
+        <div class="progress-text">
+            Question {{ current_index + 1 }} of {{ total_questions }}
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<style>
+    .sequence-info {
+        background: #e3f2fd;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius);
+        margin: 1rem 0;
+        text-align: center;
+        font-size: 0.95rem;
+    }
+    
+    .sequence-label {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    .sequence-progress {
+        color: var(--dark-color);
+        margin-left: 0.5rem;
+    }
+</style>
+
+{% if time_remaining is not none %}
+<script>
+let timeLeft = {{ time_remaining|int }};
+const timer = document.getElementById('timer');
+
+const countdown = setInterval(() => {
+    timeLeft--;
+    timer.textContent = timeLeft + ' seconds';
+    
+    if (timeLeft <= 0) {
+        clearInterval(countdown);
+        timer.textContent = 'Time is up!';
+        // Auto-submit the form
+        document.querySelector('.quiz-form').submit();
+    }
+}, 1000);
+</script>
+{% endif %}
+{% endblock %}
+
+{% endblock %}

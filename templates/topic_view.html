@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.name }} - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><span class="topic-icon-large">{{ topic.icon }}</span> {{ topic.name }}</h1>
+    <p class="subtitle">{{ topic.description }}</p>
+    <div class="header-actions">
+        <a href="/topic/{{ topic.id }}/edit" class="btn btn-secondary">✏️ Edit</a>
+        <a href="/topic/{{ topic.id }}/export" class="btn btn-secondary">📥 Export JSON</a>
+        <a href="/topic/{{ topic.id }}/study" class="btn btn-primary">📚 Study Cards</a>
+        <a href="/topic/{{ topic.id }}/study/random" class="btn btn-primary">🔀 Random Order</a>
+        <a href="/topic/{{ topic.id }}/quiz/create" class="btn btn-success">✅ Create Quiz</a>
+    </div>
+</div>
+
+<div class="topic-details">
+    <div class="topic-stats">
+        <div class="stat-item">
+            <span class="stat-number">{{ topic.card_count() }}</span>
+            <span class="stat-text">Flash Cards</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ topic.quizzes|length }}</span>
+            <span class="stat-text">Quizzes</span>
+        </div>
+        {% if progress %}
+        <div class="stat-item">
+            <span class="stat-number">{{ progress.total_reviews }}</span>
+            <span class="stat-text">Total Reviews</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>📇 Flash Cards</h2>
+        <div class="card-actions">
+            <a href="/topic/{{ topic.id }}/cards" class="btn btn-secondary">View All</a>
+            <a href="/topic/{{ topic.id }}/card/create" class="btn btn-primary">+ Add Card</a>
+        </div>
+        
+        {% if cards %}
+        <div class="card-grid">
+            {% for card in cards[:6] %}
+            <div class="card-item" style="border-left: 4px solid {{ topic.color }};">
+                <div class="card-front-preview">{{ card.front[:80] }}{% if card.front|length > 80 %}...{% endif %}</div>
+                <div class="card-back-preview">{{ card.back[:80] }}{% if card.back|length > 80 %}...{% endif %}</div>
+                <div class="card-meta">
+                    <span class="mastery-badge mastery-{{ card.mastery_level|int }}">{{ card.mastery_level }}%</span>
+                    <span class="difficulty">Difficulty: {{ card.difficulty }}/5</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if cards|length > 6 %}
+        <p><a href="/topic/{{ topic.id }}/cards">+ {{ cards|length - 6 }} more cards</a></p>
+        {% endif %}
+        {% else %}
+        <div class="empty-state small">
+            <p>No flash cards yet. Add your first card!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>✅ Quizzes</h2>
+        <div class="quiz-header">
+            <span class="quiz-count">{{ topic.quizzes|length }} quizzes available</span>
+            <div class="quiz-header-actions">
+                <a href="/topic/{{ topic.id }}/quizzes/all" class="btn btn-primary btn-small">View All</a>
+                <a href="/topic/{{ topic.id }}/quizzes/take-all" class="btn btn-success btn-small">Take All Quizzes</a>
+                <a href="/topic/{{ topic.id }}/quiz/create" class="btn btn-secondary btn-small">+ Create</a>
+            </div>
+        </div>
+        {% if topic.quizzes %}
+        <div class="quiz-list">
+            {% for quiz in topic.quizzes %}
+            <div class="quiz-item">
+                <div class="quiz-info">
+                    <div class="quiz-name">{{ quiz.name }}</div>
+                    <div class="quiz-meta">
+                        <span>📝 {{ quiz.num_questions }} questions</span>
+                        <span>🏷️ {{ quiz.quiz_type }} type</span>
+                        {% if quiz.time_limit > 0 %}
+                        <span>⏱️ {{ quiz.time_limit }} seconds</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="quiz-actions">
+                    <a href="/quiz/{{ quiz.id }}/take" class="btn btn-primary btn-small">Take Quiz</a>
+                    <form method="POST" action="/quiz/{{ quiz.id }}/delete" onsubmit="return confirm('Are you sure you want to delete this quiz?')">
+                        <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state small">
+            <div class="empty-icon">✅</div>
+            <p>No quizzes yet.</p>
+            <p>Create your first quiz from your flash cards!</p>
+            <a href="/topic/{{ topic.id }}/quiz/create" class="btn btn-primary btn-small">+ Create Quiz</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <a href="/topics" class="btn btn-secondary">← Back to All Topics</a>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Create Quiz - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create Quiz</h1>
+    <p><span class="topic-icon-large">{{ topic.icon }}</span> {{ topic.name }}</p>
+    <a href="/topic/{{ topic.id }}" class="btn btn-secondary">← Back to Topic</a>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label for="name">Quiz Name</label>
+            <input type="text" id="name" name="name" value="{{ topic.name }} Quiz" placeholder="e.g., Python Basics Quiz">
+        </div>
+        
+        <div class="form-group">
+            <label for="quiz_type">Quiz Type</label>
+            <select id="quiz_type" name="quiz_type">
+                <option value="multiple_choice" selected>Multiple Choice</option>
+                <option value="true_false">True/False</option>
+                <option value="fill_blank">Fill in the Blank</option>
+            </select>
+            <p class="form-hint">Select a quiz type or let the system generate a mix</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="num_questions">Number of Questions</label>
+            <input type="number" id="num_questions" name="num_questions" min="1" max="{{ num_cards }}" value="{{ [10, num_cards]|min }}" placeholder="Number of questions">
+            <p class="form-hint">You have {{ num_cards }} flash cards in this topic</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="time_limit">Time Limit (minutes) - Optional</label>
+            <input type="number" id="time_limit" name="time_limit" min="0" value="0" placeholder="0 for no limit">
+            <p class="form-hint">Set to 0 for no time limit</p>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Quiz & Start Now</button>
+            <a href="/topic/{{ topic.id }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

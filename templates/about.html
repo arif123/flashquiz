@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}About - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>About FlashQuiz</h1>
+</div>
+
+<div class="about-container">
+    <div class="about-section">
+        <h2>What is FlashQuiz?</h2>
+        <p>FlashQuiz is a simple, powerful learning application that helps you study and test your knowledge using flash cards and interactive quizzes.</p>
+    </div>
+
+    <div class="about-section">
+        <h2>Features</h2>
+        <div class="features-list">
+            <div class="feature-item">
+                <div class="feature-icon">📚</div>
+                <div class="feature-content">
+                    <h3>Organize by Topics</h3>
+                    <p>Create topics for different subjects and organize your learning materials.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">📇</div>
+                <div class="feature-content">
+                    <h3>Flash Cards</h3>
+                    <p>Create Q&A flash cards with support for tags, difficulty levels, and mastery tracking.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🔄</div>
+                <div class="feature-content">
+                    <h3>Spaced Repetition</h3>
+                    <p>Our algorithm automatically schedules reviews based on your performance, helping you remember better.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">✅</div>
+                <div class="feature-content">
+                    <h3>Multiple Quiz Types</h3>
+                    <p>Test yourself with multiple choice, true/false, and fill-in-the-blank quizzes generated from your flash cards.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">📊</div>
+                <div class="feature-content">
+                    <h3>Progress Tracking</h3>
+                    <p>Track your study sessions, quiz scores, and mastery levels for each topic.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="about-section">
+        <h2>How to Use</h2>
+        <div class="howto-grid">
+            <div class="howto-step">
+                <div class="step-number">1</div>
+                <h3>Create a Topic</h3>
+                <p>Start by creating a topic for what you want to learn.</p>
+            </div>
+            <div class="howto-step">
+                <div class="step-number">2</div>
+                <h3>Add Flash Cards</h3>
+                <p>Add Q&A flash cards to your topic with front and back content.</p>
+            </div>
+            <div class="howto-step">
+                <div class="step-number">3</div>
+                <h3>Study</h3>
+                <p>Use study mode to review your flash cards with spaced repetition.</p>
+            </div>
+            <div class="howto-step">
+                <div class="step-number">4</div>
+                <h3>Take Quizzes</h3>
+                <p>Create and take quizzes to test your knowledge.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="about-section">
+        <h2>Technologies Used</h2>
+        <p>FlashQuiz is built with Python and Flask for the backend, SQLite for data storage, and pure HTML/CSS/JavaScript for the frontend.</p>
+    </div>
+
+    <div class="about-actions">
+        <a href="/" class="btn btn-primary">Get Started</a>
+        <a href="/topics" class="btn btn-secondary">Browse Topics</a>
+    </div>
+</div>
+
+{% endblock %}

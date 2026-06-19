@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}All Topics - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>All Topics</h1>
+    <div class="header-actions">
+        <a href="/topic/create" class="btn btn-primary">+ Create New Topic</a>
+        <a href="/topic/import" class="btn btn-secondary">📥 Import Topic</a>
+        <a href="/topic/create/ai-prompt" class="btn btn-success">🤖 AI Prompt Generator</a>
+    </div>
+</div>
+
+{% if topics %}
+<div class="topic-grid full">
+    {% for topic in topics %}
+    <a href="/topic/{{ topic.id }}" class="topic-card" style="--topic-color: {{ topic.color }};">
+        <div class="topic-icon">{{ topic.icon }}</div>
+        <div class="topic-info">
+            <div class="topic-name">{{ topic.name }}</div>
+            <div class="topic-meta">{{ topic.card_count() }} cards</div>
+        </div>
+        <div class="topic-actions">
+            <a href="/topic/{{ topic.id }}/edit" class="btn-icon" title="Edit">✏️</a>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📚</div>
+    <h2>No topics yet</h2>
+    <p>Create your first topic to get started!</p>
+    <a href="/topic/create" class="btn btn-primary">Create Topic</a>
+</div>
+{% endif %}
+
+{% endblock %}

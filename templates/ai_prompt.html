@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+
+{% block title %}AI Prompt Generator - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🤖 AI Flash Card & Quiz Prompt Generator</h1>
+    <p>Fill in the details below to generate a custom prompt for AI chatbots</p>
+    <div class="header-actions">
+        <a href="/topic/create" class="btn btn-secondary">← Back to Create Topic</a>
+        <a href="/topic/import" class="btn btn-primary">Go to Import</a>
+    </div>
+</div>
+
+<div class="ai-prompt-container">
+    
+    <!-- Settings Form -->
+    <div class="prompt-form-container">
+        <h2>⚙️ Customize Your Prompt</h2>
+        <form id="promptForm" class="form">
+            <div class="form-group">
+                <label for="topicName">Topic Name *</label>
+                <input type="text" id="topicName" name="topicName" value="Python Programming" placeholder="e.g., Python Programming, Mathematics, World History" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="2" placeholder="e.g., Learn Python programming fundamentals and best practices"></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="numCards">Number of Flash Cards</label>
+                    <input type="number" id="numCards" name="numCards" min="1" max="100" value="20" placeholder="10-50 recommended">
+                </div>
+                <div class="form-group">
+                    <label for="numQuizzes">Number of Quizzes</label>
+                    <input type="number" id="numQuizzes" name="numQuizzes" min="1" max="10" value="3">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="difficulty">Difficulty Level</label>
+                <select id="difficulty" name="difficulty">
+                    <option value="beginner">Beginner</option>
+                    <option value="beginner to intermediate" selected>Beginner to Intermediate</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="intermediate to advanced">Intermediate to Advanced</option>
+                    <option value="advanced">Advanced</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="subjectArea">Subject Area (Optional)</label>
+                <select id="subjectArea" name="subjectArea">
+                    <option value="">General / Other</option>
+                    <option value="Programming & Technology">Programming & Technology</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="History">History</option>
+                    <option value="Language Learning">Language Learning</option>
+                    <option value="Medicine & Health">Medicine & Health</option>
+                    <option value="Business & Finance">Business & Finance</option>
+                    <option value="Arts & Literature">Arts & Literature</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="quizTypes">Quiz Types (Select all that apply)</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="quizTypeMc" name="quizType" value="multiple_choice" checked>
+                        <span>Multiple Choice</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="quizTypeTf" name="quizType" value="true_false" checked>
+                        <span>True / False</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="quizTypeFill" name="quizType" value="fill_blank" checked>
+                        <span>Fill in the Blank</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="specialInstructions">Special Instructions (Optional)</label>
+                <textarea id="specialInstructions" name="specialInstructions" rows="2" placeholder="e.g., Focus on practical examples, Include code snippets, etc."></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" onclick="generatePrompt()" class="btn btn-primary">🎯 Generate AI Prompt</button>
+                <button type="button" onclick="copySettings()" class="btn btn-secondary">📋 Copy Settings Only</button>
+                <button type="button" onclick="resetForm()" class="btn btn-secondary">🔄 Reset</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Generated Prompt Display -->
+    <div class="prompt-output" id="promptOutput" style="display: none;">
+        <h2>📝 Your Custom AI Prompt</h2>
+        <p>Copy this prompt and paste it into your AI chatbot (ChatGPT, Claude, etc.)</p>
+        
+        <div class="prompt-text" id="generatedPrompt"></div>
+        
+        <div class="prompt-actions">
+            <button onclick="copyPrompt()" class="btn btn-primary">📋 Copy Full Prompt</button>
+            <button onclick="downloadPrompt()" class="btn btn-secondary">💾 Download as TXT</button>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>📋 Demo JSON Format</h2>
+        <p>This is the exact format the AI should output. The JSON must be valid and parseable:</p>
+        <div class="json-demo">
+            <pre id="demo-json">{{ demo_json|safe }}</pre>
+        </div>
+        <button onclick="copyDemo()" class="btn btn-secondary">📋 Copy Demo JSON</button>
+    </div>
+
+    <div class="example-section">
+        <h2>💡 How to Use</h2>
+        <ol>
+            <li>Fill in the form above with your topic details</li>
+            <li>Click "Generate AI Prompt"</li>
+            <li>Copy the generated prompt</li>
+            <li>Paste into your AI chatbot (ChatGPT, Claude, etc.)</li>
+            <li>Send the message and wait for the AI response</li>
+            <li>The AI will output JSON in the format shown above</li>
+            <li>Copy the JSON output from the AI</li>
+            <li>Save it as a .json file</li>
+            <li>Import it using the <a href="/topic/import">Import Topic</a> page</li>
+        </ol>
+        
+        <h3>Example AI Interaction:</h3>
+        <div class="chat-example">
+            <div class="user-message">
+                <strong>You:</strong> [PASTE THE GENERATED PROMPT HERE]
+            </div>
+            <div class="ai-message">
+                <strong>AI:</strong> <code>{ "topic": { ... }, "flash_cards": [...], "quizzes": [...] }</code>
+            </div>
+        </div>
+    </div>
+
+    <div class="tips-section">
+        <h2>🎯 Tips for Better Results</h2>
+        <ul>
+            <li><strong>Be specific:</strong> "Create flash cards about Python list comprehensions" vs "Python"</li>
+            <li><strong>Request variety:</strong> Ask for different difficulty levels within the topic</li>
+            <li><strong>Mention format:</strong> Remind the AI to use the exact JSON format shown</li>
+            <li><strong>Check the output:</strong> Validate the JSON before importing</li>
+            <li><strong>Use JSON validators:</strong> jsonlint.com or similar tools to verify</li>
+            <li><strong>Iterate:</strong> If the AI output isn't perfect, ask it to regenerate with improvements</li>
+        </ul>
+    </div>
+
+    <div class="quick-start">
+        <h2>⚡ Quick Start Presets</h2>
+        <div class="quick-buttons">
+            <button onclick="loadPreset('python')" class="btn btn-primary">Python Programming</button>
+            <button onclick="loadPreset('math')" class="btn btn-primary">Mathematics</button>
+            <button onclick="loadPreset('history')" class="btn btn-primary">World History</button>
+            <button onclick="loadPreset('science')" class="btn btn-primary">General Science</button>
+            <button onclick="loadPreset('language')" class="btn btn-primary">Language Learning</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Demo JSON from server
+const demoJson = `{{ demo_json|safe }}`;
+
+function generatePrompt() {
+    // Get form values
+    const topicName = document.getElementById('topicName').value || 'Your Topic';
+    const description = document.getElementById('description').value || 'Learn about ' + topicName.toLowerCase();
+    const numCards = document.getElementById('numCards').value || 20;
+    const numQuizzes = document.getElementById('numQuizzes').value || 3;
+    const difficulty = document.getElementById('difficulty').value;
+    const subjectArea = document.getElementById('subjectArea').value;
+    const specialInstructions = document.getElementById('specialInstructions').value;
+    
+    // Get selected quiz types
+    const quizTypes = [];
+    const checkboxes = document.querySelectorAll('input[name="quizType"]:checked');
+    checkboxes.forEach(cb => quizTypes.push(cb.value));
+    
+    // Build prompt
+    let prompt = `You are an expert educator and content creator. I need you to create a comprehensive set of flash cards and quizzes for a topic I want to learn.
+
+REQUIREMENTS:
+1. Create exactly ${numCards} flash cards covering the topic comprehensively
+2. Include exactly ${numQuizzes} quizzes with different types from: ${quizTypes.join(', ')}
+3. Output MUST be in the EXACT JSON format shown below
+4. Each flash card must have: front (question), back (answer), tags (array of 1-3 relevant tags), difficulty (1-5, where 1=easiest, 5=hardest)
+5. Each quiz must have: name, quiz_type (${quizTypes.join('/')}), num_questions, time_limit, questions array
+`;
+    
+    if (quizTypes.includes('multiple_choice')) {
+        prompt += "\n6. For multiple choice questions, include exactly 4 options (1 correct answer, 3 plausible incorrect answers)";
+    }
+    if (quizTypes.includes('true_false')) {
+        prompt += "\n7. For true/false questions, the answer must be exactly \"True\" or \"False\" (case-sensitive)";
+    }
+    if (quizTypes.includes('fill_blank')) {
+        prompt += "\n8. For fill-in-the-blank questions, create clear questions where a specific word, phrase, or number needs to be filled in";
+    }
+    
+    prompt += `\n9. Make content accurate, well-researched, and suitable for ${difficulty} learners`;
+    
+    if (subjectArea) {
+        prompt += `\n10. Focus on ${subjectArea} subject matter`;
+    }
+    
+    if (specialInstructions) {
+        prompt += `\n11. Special instructions: ${specialInstructions}`;
+    }
+    
+    prompt += `\n\nTOPIC DETAILS:
+- Topic Name: ${topicName}
+- Description: ${description}
+- Number of flash cards: ${numCards}
+- Number of quizzes: ${numQuizzes}
+- Difficulty level: ${difficulty}
+`;
+    
+    if (subjectArea) {
+        prompt += `- Subject area: ${subjectArea}\n`;
+    }
+    
+    prompt += `\nEXAMPLE JSON FORMAT (copy this structure exactly):
+` + demoJson + `
+\nIMPORTANT NOTES:
+- The JSON must be valid and parseable
+- Use real, accurate information for the topic
+- Make flash cards clear and concise
+- For multiple choice, ensure there's only ONE correct answer
+- Test your questions to ensure they have clear, unambiguous answers
+- Include a variety of question types if multiple quiz types are selected
+\nNow, please create the flash cards and quizzes for: ${topicName}`;
+    
+    // Display the prompt
+    document.getElementById('generatedPrompt').textContent = prompt;
+    document.getElementById('promptOutput').style.display = 'block';
+    
+    // Scroll to prompt
+    document.getElementById('promptOutput').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyPrompt() {
+    const promptText = document.getElementById('generatedPrompt');
+    if (promptText.textContent.trim() === '') {
+        alert('Please generate a prompt first!');
+        return;
+    }
+    navigator.clipboard.writeText(promptText.textContent)
+        .then(() => alert('✅ Prompt copied to clipboard! Paste it into your AI chatbot.'))
+        .catch(err => console.error('Failed to copy: ', err));
+}
+
+function downloadPrompt() {
+    const promptText = document.getElementById('generatedPrompt');
+    if (promptText.textContent.trim() === '') {
+        alert('Please generate a prompt first!');
+        return;
+    }
+    
+    const topicName = document.getElementById('topicName').value || 'ai_prompt';
+    const filename = `ai_prompt_${topicName.toLowerCase().replace(/\s+/g, '_')}.txt`;
+    
+    const blob = new Blob([promptText.textContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function copyDemo() {
+    navigator.clipboard.writeText(demoJson)
+        .then(() => alert('✅ Demo JSON copied to clipboard!'))
+        .catch(err => console.error('Failed to copy: ', err));
+}
+
+function copySettings() {
+    const topicName = document.getElementById('topicName').value;
+    const description = document.getElementById('description').value;
+    const numCards = document.getElementById('numCards').value;
+    const numQuizzes = document.getElementById('numQuizzes').value;
+    const difficulty = document.getElementById('difficulty').value;
+    const subjectArea = document.getElementById('subjectArea').value;
+    
+    const settings = `Topic Settings:\n\n` +
+        `Topic Name: ${topicName}\n` +
+        `Description: ${description}\n` +
+        `Number of flash cards: ${numCards}\n` +
+        `Number of quizzes: ${numQuizzes}\n` +
+        `Difficulty: ${difficulty}\n` +
+        (subjectArea ? `Subject Area: ${subjectArea}\n` : '');
+    
+    navigator.clipboard.writeText(settings)
+        .then(() => alert('✅ Settings copied to clipboard!'))
+        .catch(err => console.error('Failed to copy: ', err));
+}
+
+function resetForm() {
+    document.getElementById('promptForm').reset();
+    document.getElementById('promptOutput').style.display = 'none';
+    document.getElementById('generatedPrompt').textContent = '';
+}
+
+function loadPreset(type) {
+    const presets = {
+        'python': {
+            topicName: 'Python Programming',
+            description: 'Learn Python programming fundamentals and best practices',
+            numCards: 20,
+            numQuizzes: 3,
+            difficulty: 'beginner to intermediate',
+            subjectArea: 'Programming & Technology',
+            specialInstructions: 'Include practical code examples, cover syntax, concepts, and common use cases'
+        },
+        'math': {
+            topicName: 'Mathematics',
+            description: 'Learn essential math concepts from algebra to basic calculus',
+            numCards: 25,
+            numQuizzes: 3,
+            difficulty: 'beginner to intermediate',
+            subjectArea: 'Mathematics',
+            specialInstructions: 'Include formulas, definitions, and problem-solving techniques'
+        },
+        'history': {
+            topicName: 'World History',
+            description: 'Learn key events, figures, and concepts in world history',
+            numCards: 30,
+            numQuizzes: 3,
+            difficulty: 'beginner',
+            subjectArea: 'History',
+            specialInstructions: 'Cover ancient civilizations, medieval period, renaissance, world wars, and modern history'
+        },
+        'science': {
+            topicName: 'General Science',
+            description: 'Learn fundamental concepts in physics, chemistry, and biology',
+            numCards: 20,
+            numQuizzes: 3,
+            difficulty: 'beginner',
+            subjectArea: 'Science',
+            specialInstructions: 'Use simple, clear explanations suitable for general audience'
+        },
+        'language': {
+            topicName: 'Spanish Language',
+            description: 'Learn essential Spanish vocabulary and grammar',
+            numCards: 30,
+            numQuizzes: 3,
+            difficulty: 'beginner',
+            subjectArea: 'Language Learning',
+            specialInstructions: 'Include vocabulary, grammar rules, and common phrases'
+        }
+    };
+    
+    const preset = presets[type];
+    if (preset) {
+        document.getElementById('topicName').value = preset.topicName;
+        document.getElementById('description').value = preset.description;
+        document.getElementById('numCards').value = preset.numCards;
+        document.getElementById('numQuizzes').value = preset.numQuizzes;
+        document.getElementById('difficulty').value = preset.difficulty;
+        document.getElementById('subjectArea').value = preset.subjectArea;
+        document.getElementById('specialInstructions').value = preset.specialInstructions;
+        
+        // Check all quiz types
+        document.getElementById('quizTypeMc').checked = true;
+        document.getElementById('quizTypeTf').checked = true;
+        document.getElementById('quizTypeFill').checked = true;
+        
+        alert(`✅ ${preset.topicName} preset loaded!`);
+    }
+}
+</script>
+
+<style>
+    .ai-prompt-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .prompt-form-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        box-shadow: 0 2px 10px var(--shadow-color);
+        margin-bottom: 2rem;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .checkbox-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+    
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        background: var(--light-color);
+        border-radius: var(--radius);
+        transition: var(--transition);
+    }
+    
+    .checkbox-label:hover {
+        background: #e0e0e0;
+    }
+    
+    .checkbox-label input[type="checkbox"] {
+        cursor: pointer;
+    }
+    
+    .prompt-output {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        box-shadow: 0 2px 10px var(--shadow-color);
+        margin-bottom: 2rem;
+    }
+    
+    .prompt-text {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        border-left: 4px solid var(--primary-color);
+        white-space: pre-wrap;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        max-height: 400px;
+        overflow-y: auto;
+        margin-bottom: 1rem;
+    }
+    
+    .prompt-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .json-demo {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: var(--radius);
+        overflow-x: auto;
+    }
+    
+    .json-demo pre {
+        font-family: 'Courier New', monospace;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow-y: auto;
+        background: transparent;
+    }
+    
+    .example-section {
+        background: var(--light-color);
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        margin-bottom: 2rem;
+    }
+    
+    .example-section ol {
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .example-section li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+    }
+    
+    .example-prompt {
+        background: white;
+        padding: 1rem;
+        border-radius: var(--radius);
+        margin-bottom: 1rem;
+    }
+    
+    .example-prompt code {
+        background: #f0f0f0;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-family: monospace;
+    }
+    
+    .chat-example {
+        display: grid;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .user-message, .ai-message {
+        padding: 1rem;
+        border-radius: var(--radius);
+    }
+    
+    .user-message {
+        background: #e3f2fd;
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .ai-message {
+        background: #f1f8e9;
+        border-left: 4px solid var(--secondary-color);
+    }
+    
+    .tips-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        margin-bottom: 2rem;
+    }
+    
+    .tips-section ul {
+        padding-left: 1.5rem;
+    }
+    
+    .tips-section li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+    }
+    
+    .quick-start {
+        background: var(--light-color);
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .quick-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .prompt-actions button,
+    .form-actions button {
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}

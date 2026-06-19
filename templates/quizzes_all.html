@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}All Quizzes - {{ topic.name }} - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><span class="topic-icon-large">{{ topic.icon }}</span> All Quizzes for {{ topic.name }}</h1>
+    <p>Take any quiz or go through them all!</p>
+    <div class="header-actions">
+        <a href="/topic/{{ topic.id }}" class="btn btn-secondary">← Back to Topic</a>
+    </div>
+</div>
+
+<div class="quizzes-all-container">
+    <div class="quiz-count-banner">
+        <span class="banner-text">✅ {{ quizzes|length }} quizzes available</span>
+    </div>
+    
+    <div class="quizzes-grid">
+        {% for quiz in quizzes %}
+        <div class="quiz-card-full">
+            <div class="quiz-card-header">
+                <h3>{{ quiz.name }}</h3>
+                <span class="quiz-type-badge">{{ quiz.quiz_type|replace('_', ' ')|title }}</span>
+            </div>
+            <div class="quiz-card-details">
+                <div class="detail-row">
+                    <span class="detail-label">Questions:</span>
+                    <span class="detail-value">{{ quiz.num_questions }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Time Limit:</span>
+                    <span class="detail-value">{{ quiz.time_limit }} seconds</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Created:</span>
+                    <span class="detail-value">{{ quiz.created_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+            </div>
+            <div class="quiz-card-actions">
+                <a href="/quiz/{{ quiz.id }}/take" class="btn btn-primary">Take This Quiz</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="all-quizzes-actions" style="margin-top: 2rem; text-align: center;">
+        <a href="/topic/{{ topic.id }}" class="btn btn-secondary">← Back to Topic</a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .quizzes-all-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .quiz-count-banner {
+        background: linear-gradient(135deg, var(--primary-color), #2980b9);
+        color: white;
+        padding: 1rem;
+        border-radius: var(--radius);
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .banner-text {
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+    
+    .quizzes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .quiz-card-full {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px var(--shadow-color);
+        border-left: 4px solid var(--primary-color);
+        transition: var(--transition);
+    }
+    
+    .quiz-card-full:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px var(--shadow-color);
+    }
+    
+    .quiz-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .quiz-card-header h3 {
+        font-size: 1.1rem;
+        color: var(--dark-color);
+        margin: 0;
+        flex: 1;
+    }
+    
+    .quiz-type-badge {
+        background: var(--secondary-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .quiz-card-details {
+        margin-bottom: 1rem;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+    
+    .quiz-card-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+    
+    @media (max-width: 768px) {
+        .quizzes-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .quiz-card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}

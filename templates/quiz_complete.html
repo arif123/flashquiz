@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Complete - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎉 Quiz Complete!</h1>
+    <h2>{{ quiz.name }}</h2>
+</div>
+
+<div class="complete-container">
+    <div class="quiz-result-summary">
+        <div class="score-circle">
+            <div class="score-value">{{ result.percentage() }}%</div>
+            <div class="score-label">Your Score</div>
+        </div>
+        
+        <div class="result-details">
+            <div class="detail-item">
+                <span class="detail-label">Correct:</span>
+                <span class="detail-value">{{ result.correct_answers }}/{{ result.total_questions }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Time:</span>
+                <span class="detail-value">{{ result.time_taken }} seconds</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Topic:</span>
+                <span class="detail-value">{{ quiz.topic.name if quiz.topic else 'Unknown' }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <h2>Review Your Answers</h2>
+    
+    <div class="review-list">
+        {% for q in questions %}
+        <div class="review-item {% if q.is_correct %}correct{% else %}incorrect{% endif %}">
+            <div class="review-question">
+                <strong>Q:</strong> {{ q.question.question_text }}
+            </div>
+            <div class="review-answer">
+                <strong>A:</strong> {{ q.question.answer }}
+            </div>
+            <div class="review-user">
+                <strong>Your answer:</strong> {{ q.user_answer if q.user_answer else '(No answer)' }}
+            </div>
+            <div class="review-status">
+                {% if q.is_correct %}
+                <span class="correct-icon">✅ Correct!</span>
+                {% else %}
+                <span class="incorrect-icon">❌ Incorrect</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="complete-actions">
+        <a href="/topic/{{ quiz.topic_id }}" class="btn btn-primary">← Back to Topic</a>
+        <a href="/quiz/{{ quiz.id }}/take" class="btn btn-secondary">🔄 Take Again</a>
+        {% if quiz.topic_id %}
+        <a href="/topic/{{ quiz.topic_id }}/quiz/create" class="btn btn-success">+ Create New Quiz</a>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Import Topic - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📥 Import Topic from JSON</h1>
+    <p>Upload a JSON file to import a topic with all its flash cards and quizzes</p>
+    <div class="header-actions">
+        <a href="/topics" class="btn btn-secondary">← Back to Topics</a>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="import-info">
+        <h2>How to Import</h2>
+        <ol>
+            <li><strong>Export first:</strong> Go to a topic → Click "Export" to download JSON</li>
+            <li><strong>Or create manually:</strong> Use the AI Prompt Generator to create JSON</li>
+            <li><strong>Upload:</strong> Select your JSON file below and click Import</li>
+        </ol>
+        
+        <div class="info-box">
+            <h3>📋 Expected JSON Format</h3>
+            <p>The JSON file should contain:</p>
+            <pre>{% raw %}{{
+"topic": {
+  "name": "Your Topic Name",
+  "description": "Optional description",
+  "color": "#3498db",
+  "icon": "📚"
+},
+"flash_cards": [
+  {
+    "front": "Question here",
+    "back": "Answer here",
+    "tags": ["tag1", "tag2"],
+    "difficulty": 3
+  }
+],
+"quizzes": []  // Optional
+}{% endraw %}</pre>
+        </div>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data" class="form">
+        <div class="form-group">
+            <label for="file">Select JSON File</label>
+            <input type="file" id="file" name="file" accept=".json" required>
+            <p class="form-hint">Only .json files are accepted</p>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Import Topic</button>
+            <a href="/topic/create/ai-prompt" class="btn btn-secondary">Need Help? Generate AI Prompt</a>
+        </div>
+    </form>
+    
+    {% if topics %}
+    <div class="existing-topics">
+        <h2>Existing Topics</h2>
+        <p>You can also export these to see the format:</p>
+        <div class="topic-grid">
+            {% for topic in topics %}
+            <a href="/topic/{{ topic.id }}" class="topic-card" style="--topic-color: {{ topic.color }};">
+                <div class="topic-icon">{{ topic.icon }}</div>
+                <div class="topic-info">
+                    <div class="topic-name">{{ topic.name }}</div>
+                    <div class="topic-meta">{{ topic.card_count() }} cards</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .import-info {
+        background: var(--light-color);
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        margin-bottom: 2rem;
+    }
+    
+    .import-info ol {
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .import-info li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+    }
+    
+    .info-box {
+        background: white;
+        padding: 1rem;
+        border-radius: var(--radius);
+        border-left: 4px solid var(--primary-color);
+        margin-top: 1rem;
+    }
+    
+    .info-box h3 {
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+    
+    .info-box p {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        margin-bottom: 0.5rem;
+    }
+    
+    .info-box pre {
+        background: #f5f5f5;
+        padding: 1rem;
+        border-radius: var(--radius);
+        overflow-x: auto;
+        font-size: 0.85rem;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .existing-topics {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-color);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Your Progress - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Your Learning Progress</h1>
+    <p>Track your study sessions and quiz results</p>
+</div>
+
+<div class="progress-container">
+    <div class="section">
+        <h2>🎯 Topic Progress</h2>
+        
+        {% if progress_data %}
+        <div class="progress-grid">
+            {% for item in progress_data %}
+            <div class="progress-card">
+                <div class="progress-header" style="--topic-color: {{ item.topic.color }};">
+                    <span class="progress-topic-icon">{{ item.topic.icon }}</span>
+                    <span class="progress-topic-name">{{ item.topic.name }}</span>
+                </div>
+                <div class="progress-stats">
+                    <div class="progress-stat">
+                        <span class="stat-label">Mastery</span>
+                        <div class="stat-bar">
+                            <div class="stat-fill mastery-{{ item.mastery_percent }}" style="width: {{ item.mastery_percent }}%"></div>
+                        </div>
+                        <span class="stat-value">{{ item.mastery_percent }}%</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="stat-label">Cards Mastered</span>
+                        <span class="stat-value">{{ item.mastered }}/{{ item.total }}</span>
+                    </div>
+                    {% if item.progress %}
+                    <div class="progress-stat">
+                        <span class="stat-label">Total Study Time</span>
+                        <span class="stat-value">{{ item.progress.total_study_time }} minutes</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="stat-label">Total Reviews</span>
+                        <span class="stat-value">{{ item.progress.total_reviews }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <h2>No progress yet</h2>
+            <p>Start studying some flash cards to see your progress!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>📝 Recent Quiz Results</h2>
+        
+        {% if quiz_results %}
+        <div class="quiz-results-list">
+            {% for result in quiz_results %}
+            <div class="quiz-result-card">
+                <div class="quiz-result-header">
+                    <span class="quiz-result-name">{{ result.quiz.name if result.quiz else 'Deleted Quiz' }}</span>
+                    <span class="quiz-result-date">{{ result.completed_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+                <div class="quiz-result-body">
+                    <div class="quiz-result-score">
+                        <span class="score {{ 'good' if result.percentage() >= 80 else 'ok' if result.percentage() >= 50 else 'bad' }}">
+                            {{ result.percentage() }}%
+                        </span>
+                    </div>
+                    <div class="quiz-result-details">
+                        <span>{{ result.correct_answers }}/{{ result.total_questions }} correct</span>
+                        <span>Time: {{ result.time_taken }}s</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state small">
+            <p>No quiz results yet. Take a quiz to see your results!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

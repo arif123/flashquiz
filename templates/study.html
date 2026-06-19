@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Study - {{ topic.name if topic else 'FlashQuiz' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📚 Study Mode</h1>
+    {% if topic %}
+    <p><span class="topic-icon-large">{{ topic.icon }}</span> {{ topic.name }}</p>
+    {% endif %}
+    <p class="subtitle">Card {{ current_index + 1 }} of {{ total_cards }}</p>
+</div>
+
+<div class="study-container">
+    <div class="study-card" onclick="document.getElementById('flip-form').submit()" style="cursor: pointer;">
+        <div class="study-front {% if show_back %}hidden{% endif %}">
+            <div class="study-content">
+                <h2>Front</h2>
+                <p>{{ card.front }}</p>
+            </div>
+            <div class="study-hint">
+                Click to flip and see the answer
+            </div>
+        </div>
+        
+        <div class="study-back {% if not show_back %}hidden{% endif %}">
+            <div class="study-content">
+                <h2>Back</h2>
+                <p>{{ card.back }}</p>
+            </div>
+            
+            {% if show_back %}
+            <div class="study-rating">
+                <h3>How well did you remember?</h3>
+                <form method="POST" action="/study/rate" class="rating-form">
+                    <input type="hidden" name="card_id" value="{{ card.id }}">
+                    <div class="rating-buttons">
+                        <button type="submit" name="performance" value="0" class="rating-btn rating-0" title="Didn't remember">😕 Forgot</button>
+                        <button type="submit" name="performance" value="1" class="rating-btn rating-1" title="Hard">😐 Hard</button>
+                        <button type="submit" name="performance" value="2" class="rating-btn rating-2" title="OK">🙂 OK</button>
+                        <button type="submit" name="performance" value="3" class="rating-btn rating-3" title="Good">😊 Good</button>
+                        <button type="submit" name="performance" value="4" class="rating-btn rating-4" title="Easy">😎 Easy</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if not show_back %}
+    <form method="POST" action="/study/flip" id="flip-form">
+        <input type="hidden" name="card_id" value="{{ card.id }}">
+    </form>
+    {% endif %}
+    
+    <div class="study-progress">
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ ((current_index) / total_cards * 100)|int }}%"></div>
+        </div>
+        <div class="progress-text">
+            Progress: {{ current_index }} / {{ total_cards }} cards
+        </div>
+    </div>
+</div>
+
+{% endblock %}

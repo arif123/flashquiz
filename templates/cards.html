@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.name }} - Flash Cards - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><span class="topic-icon-large">{{ topic.icon }}</span> {{ topic.name }} - Flash Cards</h1>
+    <div class="header-actions">
+        <a href="/topic/{{ topic.id }}" class="btn btn-secondary">← Back to Topic</a>
+        <a href="/topic/{{ topic.id }}/card/create" class="btn btn-primary">+ Add Card</a>
+    </div>
+</div>
+
+<div class="cards-header">
+    <form method="GET" class="search-form">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search cards...">
+        <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+    
+    {% if all_tags %}
+    <div class="tags-filter">
+        <span>Tags:</span>
+        {% for tag in all_tags %}
+        <a href="?tag={{ tag }}" class="tag-badge {% if tag == request.args.get('tag') %}active{% endif %}">{{ tag }}</a>
+        {% endfor %}
+        <a href="?" class="tag-badge {% if not request.args.get('tag') %}active{% endif %}">All</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if cards %}
+<div class="card-list-container">
+    {% for card in cards %}
+    <div class="card-full" style="border-left: 4px solid {{ topic.color }};">
+        <div class="card-content">
+            <div class="card-front">{{ card.front }}</div>
+            <div class="card-back">{{ card.back }}</div>
+            
+            {% if card.get_tags_list() %}
+            <div class="card-tags">
+                {% for tag in card.get_tags_list() %}
+                <span class="tag-badge">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="card-meta-full">
+                <span class="mastery-badge mastery-{{ card.mastery_level|int }}">{{ card.mastery_level }}% Mastery</span>
+                <span class="difficulty">Difficulty: {{ card.difficulty }}/5</span>
+                <span class="reviews">Reviewed: {{ card.review_count }} times</span>
+            </div>
+        </div>
+        <div class="card-actions-full">
+            <a href="/card/{{ card.id }}/edit" class="btn-icon" title="Edit">✏️</a>
+            <form method="POST" action="/card/{{ card.id }}/delete" onsubmit="return confirm('Are you sure?')">
+                <button type="submit" class="btn-icon btn-danger" title="Delete">🗑️</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📇</div>
+    <h2>No flash cards found</h2>
+    <p>{% if search or request.args.get('tag') %}No cards match your search criteria.{% else %}No flash cards in this topic yet.{% endif %}</p>
+    <a href="/topic/{{ topic.id }}/card/create" class="btn btn-primary">+ Add Your First Card</a>
+</div>
+{% endif %}
+
+{% endblock %}

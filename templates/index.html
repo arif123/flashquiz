@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}FlashQuiz - Home{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome to FlashQuiz</h1>
+    <p class="subtitle">Learn with flash cards and test your knowledge with quizzes</p>
+</div>
+
+<div class="dashboard">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ total_topics }}</div>
+                <div class="stat-label">Topics</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📇</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ total_cards }}</div>
+                <div class="stat-label">Flash Cards</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-value">{{ total_quizzes }}</div>
+                <div class="stat-label">Quizzes Taken</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sections">
+        <section class="section">
+            <h2>📚 Your Topics</h2>
+            <div class="topic-grid">
+                {% for topic in topics %}
+                <a href="/topic/{{ topic.id }}" class="topic-card" style="--topic-color: {{ topic.color }};">
+                    <div class="topic-icon">{{ topic.icon }}</div>
+                    <div class="topic-info">
+                        <div class="topic-name">{{ topic.name }}</div>
+                        <div class="topic-meta">{{ topic.card_count() }} cards</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            <a href="/topics" class="btn btn-secondary">View All Topics</a>
+            <a href="/topic/create" class="btn btn-primary">+ Create New Topic</a>
+        </section>
+
+        {% if recent_cards %}
+        <section class="section">
+            <h2>🆕 Recently Added Cards</h2>
+            <div class="card-list">
+                {% for card in recent_cards %}
+                <div class="card-preview">
+                    <div class="card-front">{{ card.front[:100] }}{% if card.front|length > 100 %}...{% endif %}</div>
+                    <div class="card-back">{{ card.back[:100] }}{% if card.back|length > 100 %}...{% endif %}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if recent_quizzes %}
+        <section class="section">
+            <h2>📊 Recent Quiz Results</h2>
+            <div class="quiz-list">
+                {% for result in recent_quizzes %}
+                <div class="quiz-result">
+                    <div class="quiz-name">{{ result.quiz.name if result.quiz else 'Deleted Quiz' }}</div>
+                    <div class="quiz-score">
+                        <span class="score-value">{{ result.percentage() }}%</span>
+                        <span class="score-details">{{ result.correct_answers }}/{{ result.total_questions }} correct</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+
+<div class="get-started">
+    <h2>Get Started</h2>
+    <p>Create a topic, add flash cards, study them, and take quizzes to test your knowledge!</p>
+    <div class="get-started-buttons">
+        <a href="/topic/create" class="btn btn-primary btn-large">Create Your First Topic</a>
+        <a href="/topics" class="btn btn-secondary">Browse Existing Topics</a>
+    </div>
+</div>
+
+{% endblock %}

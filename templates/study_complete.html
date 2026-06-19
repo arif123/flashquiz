@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Study Complete - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎉 Study Session Complete!</h1>
+    {% if topic %}
+    <p><span class="topic-icon-large">{{ topic.icon }}</span> {{ topic.name }}</p>
+    {% endif %}
+</div>
+
+<div class="complete-container">
+    <div class="complete-icon">✅</div>
+    <h2>Great job!</h2>
+    <p>You've reviewed <strong>{{ total_cards }}</strong> flash cards.</p>
+    
+    <div class="complete-actions">
+        {% if topic %}
+        <a href="/topic/{{ topic.id }}/study" class="btn btn-primary">🔄 Study Again</a>
+        <a href="/topic/{{ topic.id }}/study/random" class="btn btn-primary">🔀 Random Order</a>
+        <a href="/topic/{{ topic.id }}" class="btn btn-secondary">← Back to Topic</a>
+        {% else %}
+        <a href="/topics" class="btn btn-secondary">← Back to Topics</a>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

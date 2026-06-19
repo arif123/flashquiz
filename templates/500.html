@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Error - FlashQuiz{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-code">500</div>
+    <h1>Something Went Wrong</h1>
+    <p>We encountered an error. Please try again later.</p>
+    <div class="error-actions">
+        <a href="/" class="btn btn-primary">Go Home</a>
+        <a href="/topics" class="btn btn-secondary">Browse Topics</a>
+    </div>
+</div>
+{% endblock %}
