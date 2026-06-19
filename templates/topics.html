@@ -16,13 +16,15 @@
 <div class="topic-grid full">
     {% for topic in topics %}
     <a href="/topic/{{ topic.id }}" class="topic-card" style="--topic-color: {{ topic.color }};">
-        <div class="topic-icon">{{ topic.icon }}</div>
-        <div class="topic-info">
-            <div class="topic-name">{{ topic.name }}</div>
-            <div class="topic-meta">{{ topic.card_count() }} cards</div>
+        <div class="topic-card-content">
+            <div class="topic-icon">{{ topic.icon }}</div>
+            <div class="topic-info">
+                <div class="topic-name">{{ topic.name }}</div>
+                <div class="topic-meta">{{ topic.card_count() }} cards</div>
+            </div>
         </div>
         <div class="topic-actions">
-            <a href="/topic/{{ topic.id }}/edit" class="btn-icon" title="Edit">✏️</a>
+            <object><a href="/topic/{{ topic.id }}/edit" class="btn-icon" title="Edit">✏️</a></object>
         </div>
     </a>
     {% endfor %}
